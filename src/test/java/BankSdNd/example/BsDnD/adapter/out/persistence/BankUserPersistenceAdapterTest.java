@@ -1,12 +1,10 @@
 package BankSdNd.example.BsDnD.adapter.out.persistence;
 
-import BankSdNd.example.BsDnD.adapter.in.cli.ConsoleController;
 import BankSdNd.example.BsDnD.core.domain.model.BankUser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 
 import java.math.BigDecimal;
