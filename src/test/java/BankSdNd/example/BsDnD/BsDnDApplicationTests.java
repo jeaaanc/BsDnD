@@ -10,10 +10,6 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("test")
 class BsDnDApplicationTests {
 
-	@MockBean
-	private CommandLineRunner commandLineRunner;
-
-
 	@Test
 	void contextLoads() {
 	}
