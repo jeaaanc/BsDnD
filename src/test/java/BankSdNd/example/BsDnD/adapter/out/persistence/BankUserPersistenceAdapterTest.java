@@ -24,9 +24,6 @@ class BankUserPersistenceAdapterTest {
     @Autowired
     private BankUserPersistenceAdapter adapter;
 
-    @MockBean
-    private ConsoleController consoleController;
-
     private final String DEFAULT_NAME = "John";
     private final String DEFAULT_CPF = "12345678900";
     private final String DEFAULT_PHONE = "11999999999";

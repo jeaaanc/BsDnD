@@ -41,9 +41,6 @@ class AccountServiceIntegrationTest {
     @Autowired
     private PasswordEncoderPort passwordEncoder;
 
-    @MockBean
-    private CommandLineRunner commandLineRunner;
-
     private BankUser user1;
     private BankUser user2;
 
