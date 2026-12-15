@@ -9,5 +9,5 @@ import java.math.BigDecimal;
  */
 public interface RequestLoanUseCase {
     BigDecimal calculateLoanLimit(BankUser user);
-    Account grantLoan(BankUser user, BigDecimal requestedAmount, char[] transactionPassword);
+    Account grantLoan(BankUser user, BigDecimal requestedAmount, String transactionPassword);
 }

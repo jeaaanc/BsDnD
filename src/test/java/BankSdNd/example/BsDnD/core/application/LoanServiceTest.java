@@ -13,7 +13,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.nio.CharBuffer;
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,8 +35,8 @@ class LoanServiceTest {
     private final String DEFAULT_CPF = "12345678900";
     private final String DEFAULT_ACCOUNT_ID = "1";
     private final String ENCODED_PASSWORD = "encoded";
-    private final char[] VALID_PASSWORD_CHARS = "1234".toCharArray();
-    private final char[] WRONG_PASSWORD_CHARS = "wrong".toCharArray();
+    private final String VALID_PASSWORD = "1234";
+    private final String WRONG_PASSWORD = "wrong";
 
     @Test
     @DisplayName("Should grant a loan when user and amount are valid")
@@ -48,11 +47,11 @@ class LoanServiceTest {
         BigDecimal loanAmount = new BigDecimal("1000");
         BigDecimal calculatedLimit = new BigDecimal("5000");
 
-        when(passwordEncoder.matches(any(CharBuffer.class), eq("encoded"))).thenReturn(true);
+        when(passwordEncoder.matches(any(String.class), eq("encoded"))).thenReturn(true);
         when(accountService.searchClientAccount("12345678900")).thenReturn(Collections.singletonList(account));
         when(financialCalculator.calculateLoanLimit(eq(user), anyList())).thenReturn((calculatedLimit));
 
-        Account result = loanService.grantLoan(user, loanAmount, VALID_PASSWORD_CHARS);
+        Account result = loanService.grantLoan(user, loanAmount, VALID_PASSWORD);
 
         assertNotNull(result);
         assertEquals(0,loanAmount.compareTo(result.getBalance()), "Loan balance mismatch");
@@ -65,10 +64,10 @@ class LoanServiceTest {
         BankUser user = BankUser.builder().transactionPassword("encoded").build();
         BigDecimal loanAmount = new BigDecimal("1000");
 
-        when(passwordEncoder.matches(any(CharBuffer.class), eq(ENCODED_PASSWORD))).thenReturn(false);
+        when(passwordEncoder.matches(any(String.class), eq(ENCODED_PASSWORD))).thenReturn(false);
 
         BusinessException exception = assertThrows(BusinessException.class, () ->
-                loanService.grantLoan(user, loanAmount, WRONG_PASSWORD_CHARS)
+                loanService.grantLoan(user, loanAmount, WRONG_PASSWORD)
         );
 
         assertEquals("error.password_incorrect", exception.getMessage());
@@ -82,14 +81,14 @@ class LoanServiceTest {
         BigDecimal loanAmount = new BigDecimal("1000");
         BigDecimal calculatedLimit = new BigDecimal("500");
 
-        when(passwordEncoder.matches(any(CharBuffer.class), eq(ENCODED_PASSWORD))).thenReturn(true);
+        when(passwordEncoder.matches(any(String.class), eq(ENCODED_PASSWORD))).thenReturn(true);
         when(accountService.searchClientAccount(DEFAULT_CPF))
                 .thenReturn(Collections.singletonList(new Account(DEFAULT_ACCOUNT_ID, user)));
         when(financialCalculator.calculateLoanLimit(eq(user), anyList()))
                 .thenReturn((calculatedLimit));
 
         LoanLimitExceededException exception = assertThrows(LoanLimitExceededException.class, () ->
-                loanService.grantLoan(user, loanAmount, VALID_PASSWORD_CHARS));
+                loanService.grantLoan(user, loanAmount, VALID_PASSWORD));
 
         assertEquals("error.loan_limit_exceeded", exception.getMessage());
     }
@@ -102,13 +101,13 @@ class LoanServiceTest {
         BigDecimal loanAmount = BigDecimal.ZERO;
         BigDecimal calculatedLimit = new BigDecimal("5000");
 
-        when(passwordEncoder.matches(any(CharBuffer.class), eq(ENCODED_PASSWORD))).thenReturn(true);
+        when(passwordEncoder.matches(any(String.class), eq(ENCODED_PASSWORD))).thenReturn(true);
         when(accountService.searchClientAccount(DEFAULT_CPF)).
                 thenReturn(Collections.singletonList(new Account(DEFAULT_ACCOUNT_ID, user)));
         when(financialCalculator.calculateLoanLimit(eq(user), anyList())).thenReturn((calculatedLimit));
 
         ValidationException exception = assertThrows(ValidationException.class, () ->
-                loanService.grantLoan(user, loanAmount, VALID_PASSWORD_CHARS));
+                loanService.grantLoan(user, loanAmount, VALID_PASSWORD));
         assertEquals("error.amount_positive", exception.getMessage());
     }
 }
