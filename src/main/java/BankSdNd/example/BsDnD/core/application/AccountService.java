@@ -122,12 +122,6 @@ public class AccountService implements CreateAccountUseCase, GetAccountUseCase, 
                 .orElse(false);
     }
 
-    public boolean isAccountNumberOwner(String accountNumber, UUID userId) {
-        return accountRepository.findByAccountNumberAndActiveTrue(accountNumber)
-                .map(account -> account.isOwnedBy(userId))
-                .orElse(false);
-    }
-
     /**
      * Executes a logical deletion (Soft Delete) of a bank account by setting its status to inactive.
      * Includes a business rule validation to prevent closing accounts with a remaining balance.
