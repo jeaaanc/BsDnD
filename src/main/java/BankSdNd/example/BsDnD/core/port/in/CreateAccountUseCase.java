@@ -7,5 +7,4 @@ import BankSdNd.example.BsDnD.core.domain.model.Account;
  */
 public interface CreateAccountUseCase {
     Account createAccount(String cpf, String transactionPassword);
-    Account createAccount(String cpf, char[] transactionPassword);
 }
