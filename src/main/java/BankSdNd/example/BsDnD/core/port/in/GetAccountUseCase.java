@@ -12,5 +12,4 @@ public interface GetAccountUseCase {
     List<Account> findAllActive();
     List<Account> findAllByUserCpf(String cpf);
     boolean isAccountOwner(UUID accountId, UUID userId);
-    boolean isAccountNumberOwner(String accountNumber, UUID userId);
 }
