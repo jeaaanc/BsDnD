@@ -1,0 +1,60 @@
+# ==========================================
+# 1. CLIs e Ferramentas de IA (Cache e Histórico)
+# ==========================================
+.antigravity/
+.gemini/
+.aider/
+.claude/
+.chat/
+*.chat
+*.session
+
+# ==========================================
+# 2. Arquivos Sensíveis, Segredos e Chaves
+# ==========================================
+.env
+.env.*
+*.pem
+*.key
+*.pkcs12
+*.jks
+*.crt
+
+# ==========================================
+# 3. Artefatos de Build, Compilação e Relatórios
+# ==========================================
+/target/
+/build/
+/out/
+/bin/
+*.class
+*.jar
+*.war
+*.ear
+/logs/
+*.log
+/coverage/
+/target/surefire-reports/
+/target/failsafe-reports/
+
+# ==========================================
+# 4. Arquivos de IDE e do Sistema Operacional
+# ==========================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# 5. Mídias e Arquivos Pesados
+# ==========================================
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.mp4
+*.pdf

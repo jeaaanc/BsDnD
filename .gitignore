@@ -32,3 +32,10 @@ build/
 ### VS Code ###
 .vscode/
 .env
+
+### Ferramentas de IA e CLIs ###
+.antigravity/
+.gemini/
+.aider/
+*.chat
+*.session
