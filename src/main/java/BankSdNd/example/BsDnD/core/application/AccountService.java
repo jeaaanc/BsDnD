@@ -72,20 +72,6 @@ public class AccountService implements CreateAccountUseCase, GetAccountUseCase, 
     }
 
     /**
-     * Overloaded method for creating an account using a char array for the password.
-     * Securely converts the char array to a String, performs the operation, and clears the array.
-     */
-    public Account createAccount(String cpf, char[] transactionPassword) {
-        try {
-            return createAccount(cpf, new String(transactionPassword));
-        } finally {
-            if (transactionPassword != null) {
-                java.util.Arrays.fill(transactionPassword, '\0');
-            }
-        }
-    }
-
-    /**
      * Finds all bank accounts associated with a user's CPF.
      *
      * @param cpf The CPF of the user whose accounts are to be retrieved.
@@ -130,28 +116,8 @@ public class AccountService implements CreateAccountUseCase, GetAccountUseCase, 
         accountRepository.save(destination);
     }
 
-    /**
-     * Overloaded method for performing a transfer using a char array for the password.
-     * Securely converts the char array to a String, performs the operation, and clears the array.
-     */
-    public void transfer(String originAccountNumber, String destinationAccountNumber, BigDecimal value, char[] transactionPassword) {
-        try {
-            transfer(originAccountNumber, destinationAccountNumber, value, new String(transactionPassword));
-        } finally {
-            if (transactionPassword != null) {
-                java.util.Arrays.fill(transactionPassword, '\0');
-            }
-        }
-    }
-
     public boolean isAccountOwner(UUID accountId, UUID userId) {
         return accountRepository.findById(accountId)
-                .map(account -> account.isOwnedBy(userId))
-                .orElse(false);
-    }
-
-    public boolean isAccountNumberOwner(String accountNumber, UUID userId) {
-        return accountRepository.findByAccountNumberAndActiveTrue(accountNumber)
                 .map(account -> account.isOwnedBy(userId))
                 .orElse(false);
     }
