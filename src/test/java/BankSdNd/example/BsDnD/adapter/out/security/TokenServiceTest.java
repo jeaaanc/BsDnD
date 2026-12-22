@@ -56,7 +56,7 @@ class TokenServiceTest {
         assertEquals(VALID_CPF, subjectCpf);
     }
 
-    // ajustar mensagem logo menos !@@#%#¨$¨%&$@#$
+    // ajustar mensagem logo menos !
     @Test
     @DisplayName("Should throw InvalidTokenException when token string is completely invalid")
     void shouldThrowExceptionWhenTokenIsInvalid() {

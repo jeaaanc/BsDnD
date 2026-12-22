@@ -12,9 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
@@ -40,9 +38,6 @@ class AccountServiceIntegrationTest {
 
     @Autowired
     private PasswordEncoderPort passwordEncoder;
-
-    @MockBean
-    private CommandLineRunner commandLineRunner;
 
     private BankUser user1;
     private BankUser user2;
@@ -101,7 +96,7 @@ class AccountServiceIntegrationTest {
         authenticateAs(user1);
         BigDecimal tranferAmount = new BigDecimal("300");
 
-        accountService.transfer(ACCOUNT1_NUM, ACCOUNT2_NUM, tranferAmount, TX_PASSWORD_USER1.toCharArray());
+        accountService.transfer(ACCOUNT1_NUM, ACCOUNT2_NUM, tranferAmount, TX_PASSWORD_USER1);
 
         Account updatedOrigin = accountRepository.findByAccountNumberAndActiveTrue(ACCOUNT1_NUM).get();
         Account updatedDest = accountRepository.findByAccountNumberAndActiveTrue(ACCOUNT2_NUM).get();
@@ -118,7 +113,7 @@ class AccountServiceIntegrationTest {
         BigDecimal transferAmount = new BigDecimal("1500");
 
         assertThrows(InsufficientBalanceException.class, () -> {
-            accountService.transfer(ACCOUNT1_NUM, ACCOUNT2_NUM, transferAmount, TX_PASSWORD_USER1.toCharArray());
+            accountService.transfer(ACCOUNT1_NUM, ACCOUNT2_NUM, transferAmount, TX_PASSWORD_USER1);
         });
     }
 
@@ -131,7 +126,7 @@ class AccountServiceIntegrationTest {
         BigDecimal transferAmount = new BigDecimal("100");
 
         BusinessException exception = assertThrows(BusinessException.class, () -> {
-            accountService.transfer(ACCOUNT1_NUM, ACCOUNT2_NUM,transferAmount, WRONG_TX_PASSWORD.toCharArray());
+            accountService.transfer(ACCOUNT1_NUM, ACCOUNT2_NUM,transferAmount, WRONG_TX_PASSWORD);
         });
 
         assertTrue(exception.getMessage().contains("Invalid transaction password") ||
@@ -151,7 +146,7 @@ class AccountServiceIntegrationTest {
         newUser = bankUserRepository.save(newUser);
         authenticateAs(newUser);
 
-        Account account = accountService.createAccount(NEW_USER_CPF, TX_PASSWORD_USER1.toCharArray());
+        Account account = accountService.createAccount(NEW_USER_CPF, TX_PASSWORD_USER1);
 
         assertNotNull(account);
         assertEquals(0, BigDecimal.ZERO.compareTo(account.getBalance()));

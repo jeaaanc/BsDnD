@@ -7,5 +7,4 @@ import java.math.BigDecimal;
  */
 public interface TransferMoneyUseCase {
     void transfer(String originAccountNumber, String destinationAccountNumber, BigDecimal value, String transactionPassword);
-    void transfer(String originAccountNumber, String destinationAccountNumber, BigDecimal value, char[] transactionPassword);
 }

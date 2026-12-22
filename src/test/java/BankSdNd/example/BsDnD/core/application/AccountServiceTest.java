@@ -38,7 +38,7 @@ class AccountServiceTest {
     private AccountService accountService;
 
     private final String DEFAULT_CPF = "12345678900";
-    private final char[] DEFAULT_TX_PASSWORD = "1234".toCharArray();
+    private final String DEFAULT_TX_PASSWORD = "1234";
     private final String ENCODED_PASSWORD = "encoded";
     private final String GENERATED_ACCOUNT_NUMBER = "12345-6";
     private final String ORIGIN_ACCOUNT_NUM = "1";
@@ -68,7 +68,7 @@ class AccountServiceTest {
     void createAccount_ShouldThrowInvalidTrasctionPasswordExceptionWhenPasswordWrong() {
 
         BankUser user = BankUser.builder().transactionPassword(ENCODED_PASSWORD).build();
-        char[] wrongPassword = "wrong".toCharArray();
+        String wrongPassword = "wrong";
         when(bankUserRepository.findByCpf(DEFAULT_CPF)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(any(), eq(ENCODED_PASSWORD))).thenReturn(false);
 

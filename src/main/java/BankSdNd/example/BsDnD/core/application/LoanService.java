@@ -8,7 +8,6 @@ import BankSdNd.example.BsDnD.core.port.in.RequestLoanUseCase;
 import BankSdNd.example.BsDnD.core.port.out.PasswordEncoderPort;
 
 import java.math.BigDecimal;
-import java.nio.CharBuffer;
 import java.util.List;
 
 
@@ -58,9 +57,9 @@ public class LoanService implements RequestLoanUseCase {
      * @throws ValidationException if the requested amount is not positive.
      * @throws BusinessException if the user has no accounts to receive the deposit or if the password is wrong.
      */
-    public Account grantLoan(BankUser user, BigDecimal requestedAmount, char[] transactionPassword) {
+    public Account grantLoan(BankUser user, BigDecimal requestedAmount, String transactionPassword) {
 
-        if (!passwordEncoder.matches(CharBuffer.wrap(transactionPassword), user.getTransactionPassword())) {
+        if (!passwordEncoder.matches(transactionPassword, user.getTransactionPassword())) {
             throw new BusinessException("error.password_incorrect");
         }
 
