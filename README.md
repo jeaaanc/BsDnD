@@ -69,21 +69,45 @@ Endpoints Principais:
 ## Como Executar
 
 ### Pré-requisitos
-- Java 17 ou superior.
-- Maven 3.9 ou superior.
-- MySQL Server.
+- Docker com Docker Compose (suficiente para o Modo A).
+- Java 17 ou superior e Maven 3.9 ou superior (Modo B).
+- MySQL Server, somente se você não quiser usar o MySQL do Docker.
 
 ### Configuração
 1. Clone o repositório.
-2. Crie o banco de dados 'bsdnd' no MySQL.
-3. Crie um arquivo .env na raiz do projeto com as seguintes variáveis:
+2. Crie um arquivo .env na raiz do projeto com as seguintes variáveis:
    DB_NAME=bsdnd
    DB_USER=seu_usuario
    DB_PASSWORD=sua_senha
+   JWT_SECRET=um_segredo_longo_para_assinar_tokens
+3. Para usar o MySQL do Docker (Modos A e B abaixo), use `DB_USER=root`: o container cria apenas o usuário root, com a senha definida em `DB_PASSWORD`. Para usar um MySQL já instalado na sua máquina, crie o banco `bsdnd` nele.
 
-### Execução Local
-- Para rodar a API (Modo Servidor): `mvn spring-boot:run`
-- Para rodar via Docker: `docker-compose up --build`
+### Execução
+
+O `docker-compose.yml` usa **perfis**: o serviço da aplicação (`app`) só sobe quando o perfil `app` é pedido. Assim, o Docker e a sua IDE nunca disputam a porta 8080 por acidente.
+
+**Modo A: tudo no Docker (não precisa de Java nem de MySQL instalados)**
+
+```
+docker compose --profile app up --build
+```
+
+Sobe MySQL, Adminer e a API. A API fica em `http://localhost:8080` e o Adminer em `http://localhost:8081`.
+
+**Modo B: desenvolvimento (API pela IDE ou pelo Maven, banco no Docker)**
+
+```
+docker compose up -d
+mvn spring-boot:run
+```
+
+O primeiro comando sobe apenas o MySQL (porta 3306) e o Adminer (porta 8081). A API roda na sua máquina, em `http://localhost:8080`.
+
+**Para encerrar:** `docker compose --profile app down` (adicione `-v` para apagar também os dados do banco).
+
+### Solução de problemas
+
+**`Web server failed to start. Port 8080 was already in use.`** Algo já usa a porta 8080, normalmente o container `bsdnd-app` de uma execução anterior no Modo A. Pare-o com `docker compose --profile app stop app` e rode a API de novo. Para saber quem usa a porta no Windows: `netstat -ano | findstr :8080`.
 
 ---
 
