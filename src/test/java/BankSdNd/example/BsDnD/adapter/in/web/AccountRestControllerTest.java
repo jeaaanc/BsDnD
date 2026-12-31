@@ -162,6 +162,6 @@ class AccountRestControllerTest {
         mockMvc.perform(delete(ACCOUNTS_URL + "/" + DEFAULT_USER_ID.toString()))
                 .andExpect(status().isNoContent());
 
-        verify(manageAccountUseCase).softDeleteAccount(DEFAULT_USER_ID);
+        verify(manageAccountUseCase).softDeleteAccount(DEFAULT_USER_ID, DEFAULT_USER_ID);
     }
 }

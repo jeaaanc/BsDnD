@@ -1,9 +1,11 @@
 package BankSdNd.example.BsDnD.adapter.in.web;
 
 import BankSdNd.example.BsDnD.adapter.in.web.dto.TransferRequest;
+import BankSdNd.example.BsDnD.core.domain.model.BankUser;
 import BankSdNd.example.BsDnD.core.port.in.TransferMoneyUseCase;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,13 +25,15 @@ public class TransferRestController {
 
     @PostMapping
     public ResponseEntity<Map<String, String>> transfer(
+            @AuthenticationPrincipal(expression = "user") BankUser user,
             @RequestBody @Valid TransferRequest request
             ) {
         transferMoneyUseCase.transfer(
+                user.getId(),
                 request.sourceAccountNumber(),
                 request.destinationAccountNumber(),
                 request.amount(),
-                request.password()
+                request.transactionPassword()
         );
 
         return ResponseEntity.ok(Map.of("message", "Transfer completed successfully!"));

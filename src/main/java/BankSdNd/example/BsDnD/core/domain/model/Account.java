@@ -24,7 +24,7 @@ public class Account {
     }
 
     public boolean isOwnedBy(UUID userId) {
-        return this.holder != null && this.holder.getId().equals(userId);
+        return userId != null && this.holder != null && userId.equals(this.holder.getId());
     }
 
     public void deposit(BigDecimal amount) {

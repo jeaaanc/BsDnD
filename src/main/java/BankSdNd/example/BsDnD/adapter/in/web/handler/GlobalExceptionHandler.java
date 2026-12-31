@@ -2,6 +2,7 @@ package BankSdNd.example.BsDnD.adapter.in.web.handler;
 
 import BankSdNd.example.BsDnD.core.domain.exception.BusinessException;
 import BankSdNd.example.BsDnD.core.domain.exception.DuplicateException;
+import BankSdNd.example.BsDnD.core.domain.exception.UnauthorizedOperationException;
 import BankSdNd.example.BsDnD.core.domain.exception.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -54,6 +55,20 @@ public class GlobalExceptionHandler {
 
         ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.CONFLICT);
         problemDetail.setTitle("Data Conflict");
+        problemDetail.setDetail(ex.getMessage());
+
+        return problemDetail;
+    }
+
+    /**
+     * Handles attempts to operate on an account the user does not own.
+     * Returns HTTP 403 (Forbidden).
+     */
+    @ExceptionHandler(UnauthorizedOperationException.class)
+    public ProblemDetail handleUnauthorizedOperation(UnauthorizedOperationException ex) {
+
+        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.FORBIDDEN);
+        problemDetail.setTitle("Access Denied");
         problemDetail.setDetail(ex.getMessage());
 
         return problemDetail;
