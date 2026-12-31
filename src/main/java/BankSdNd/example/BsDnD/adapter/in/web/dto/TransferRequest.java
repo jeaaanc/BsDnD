@@ -18,6 +18,6 @@ public record TransferRequest(
         @Positive(message = "The value must be greater than zero")
         BigDecimal amount,
 
-        @NotBlank(message = "Password is required to authorize the transfer")
-        String password
+        @NotBlank(message = "Transaction password is required to authorize the transfer")
+        String transactionPassword
 ) {}

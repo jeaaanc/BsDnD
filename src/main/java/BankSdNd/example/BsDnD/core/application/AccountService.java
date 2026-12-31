@@ -85,25 +85,37 @@ public class AccountService implements CreateAccountUseCase, GetAccountUseCase, 
      * Performs a monetary transfer between two accounts. This operation is transactional.
      * If any validation fails (e.g., insufficient balance), the entire operation is rolled back.
      *
+     * @param requesterId              The id of the authenticated user; must be the holder of the origin account.
      * @param originAccountNumber      The account number of the source account.
      * @param destinationAccountNumber The account number of the destination account.
      * @param value                    The amount to be transferred. Must be positive.
      * @param transactionPassword      The 4-digit transactional password of the account holder as a String.
      * @throws AccountNotFoundException     if either the origin or destination account is not found.
      * @throws InsufficientBalanceException if the origin account does not have enough balance (thrown from the Account entity).
-     * @throws BusinessException            if the tra transaction password is invalid.
+     * @throws SameAccountTransferException     if origin and destination are the same account.
+     * @throws UnauthorizedOperationException   if the requester is not the holder of the origin account.
+     * @throws InvalidTrasctionPasswordException if the transaction password is invalid.
      */
-    public void transfer(String originAccountNumber, String destinationAccountNumber, BigDecimal value, String transactionPassword) {
+    public void transfer(UUID requesterId, String originAccountNumber, String destinationAccountNumber,
+                         BigDecimal value, String transactionPassword) {
 
         if (value == null || value.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidationException("error.amount_positive");
         }
 
+        if (originAccountNumber != null && originAccountNumber.equals(destinationAccountNumber)) {
+            throw new SameAccountTransferException("error.same_account_transfer");
+        }
+
         Account origin = accountRepository.findByAccountNumberAndActiveTrue(originAccountNumber)
                 .orElseThrow(() -> new AccountNotFoundException("error.account_not_found"));
 
+        if (!origin.isOwnedBy(requesterId)) {
+            throw new UnauthorizedOperationException("error.unauthorized_operation");
+        }
+
         if (!passwordEncoder.matches(transactionPassword, origin.getHolder().getTransactionPassword())) {
-            throw new BusinessException("error.password_incorrect");
+            throw new InvalidTrasctionPasswordException("error.password_incorrect");
         }
 
         Account destination = accountRepository.findByAccountNumberAndActiveTrue(destinationAccountNumber)
@@ -127,14 +139,20 @@ public class AccountService implements CreateAccountUseCase, GetAccountUseCase, 
      * Includes a business rule validation to prevent closing accounts with a remaining balance.
      * The operation is transactional to ensure database consistency.
      *
-     * @param accountId The unique identifier of the account to be deactivated.
+     * @param accountId   The unique identifier of the account to be deactivated.
+     * @param requesterId The id of the authenticated user; must be the holder of the account.
+     * @throws UnauthorizedOperationException if the requester is not the holder.
      * @throws AccountNotFoundException if the account ID is not found in the database.
      * @throws BusinessException        if the account balance is greater than zero.
      */
-    public void softDeleteAccount(UUID accountId) {
+    public void softDeleteAccount(UUID accountId, UUID requesterId) {
 
         Account account = accountRepository.findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException("error.account_not_found"));
+
+        if (!account.isOwnedBy(requesterId)) {
+            throw new UnauthorizedOperationException("error.unauthorized_operation");
+        }
 
         if (!account.isActive()) {
             throw new BusinessException("error.account_closed");

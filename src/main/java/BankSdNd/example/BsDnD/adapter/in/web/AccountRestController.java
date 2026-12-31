@@ -52,9 +52,10 @@ public class AccountRestController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAccount(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteAccount(@AuthenticationPrincipal(expression = "user") BankUser user,
+                                              @PathVariable UUID id) {
 
-        manageAccountUseCase.softDeleteAccount(id);
+        manageAccountUseCase.softDeleteAccount(id, user.getId());
 
         return ResponseEntity.noContent().build();
     }
